@@ -1,0 +1,34 @@
+#!/bin/bash
+# Publishes the configured path to BrewPage after the step command, then sets meta-data and an annotation.
+set -euo pipefail
+
+plugin_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+version="1.0.0"
+
+out_file="$(mktemp)"
+trap 'rm -f "$out_file"' EXIT
+
+export BREWPAGE_OWNER_TOKEN_VAR="${BUILDKITE_PLUGIN_BREWPAGE_OWNER_TOKEN_ENV:-BREWPAGE_OWNER_TOKEN}"
+export BREWPAGE_PASSWORD_VAR="${BUILDKITE_PLUGIN_BREWPAGE_PASSWORD_ENV:-BREWPAGE_PASSWORD}"
+export BREWPAGE_PATH="${BUILDKITE_PLUGIN_BREWPAGE_PATH:-}"
+export BREWPAGE_KIND="${BUILDKITE_PLUGIN_BREWPAGE_KIND:-auto}"
+export BREWPAGE_NAMESPACE="${BUILDKITE_PLUGIN_BREWPAGE_NAMESPACE:-}"
+export BREWPAGE_TTL="${BUILDKITE_PLUGIN_BREWPAGE_TTL:-}"
+export BREWPAGE_TAGS="${BUILDKITE_PLUGIN_BREWPAGE_TAGS:-}"
+export BREWPAGE_ENTRY="${BUILDKITE_PLUGIN_BREWPAGE_ENTRY:-}"
+export BREWPAGE_SHOW_MANAGE_URL="${BUILDKITE_PLUGIN_BREWPAGE_SHOW_MANAGE_URL:-true}"
+export BREWPAGE_API_URL="${BUILDKITE_PLUGIN_BREWPAGE_API_URL:-https://brewpage.app}"
+export BREWPAGE_CLIENT="brewpage-buildkite-plugin/$version"
+export BREWPAGE_OUTPUT_FILE="$out_file"
+
+echo "--- :globe_with_meridians: Publish to BrewPage"
+sh "$plugin_dir/lib/brewpage-publish.sh"
+
+link="$(sed -n 's/^BREWPAGE_LINK=//p' "$out_file")"
+if [[ -n "$link" ]] && command -v buildkite-agent >/dev/null 2>&1; then
+  buildkite-agent meta-data set "brewpage-link" "$link"
+  if [[ "${BUILDKITE_PLUGIN_BREWPAGE_ANNOTATE:-true}" == "true" ]]; then
+    printf 'Published to BrewPage: <a href="%s">%s</a>\n' "$link" "$link" |
+      buildkite-agent annotate --style info --context "brewpage-${BUILDKITE_STEP_ID:-step}"
+  fi
+fi

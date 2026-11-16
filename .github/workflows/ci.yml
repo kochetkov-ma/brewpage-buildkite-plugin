@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Shellcheck
+        run: docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:v0.11.0 hooks/post-command lib/brewpage-publish.sh tests/bin/curl tests/bin/buildkite-agent
+      - name: Plugin tests
+        run: docker run --rm -v "$PWD:/plugin:ro" buildkite/plugin-tester:v5.0.0
+      - name: Plugin lint
+        run: docker run --rm -v "$PWD:/plugin:ro" buildkite/plugin-linter:v3.2.0 --id kochetkov-ma/brewpage

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Fake curl: logs argv to $FAKE_CURL_LOG, writes a canned publish answer to -o, prints HTTP 201.
+out=
+for arg in "$@"; do
+  printf '%s\n' "$arg" >> "$FAKE_CURL_LOG"
+done
+while [ $# -gt 0 ]; do
+  case $1 in
+    -o) out=$2; shift ;;
+  esac
+  shift
+done
+printf '{"id":"abc123","link":"https://brewpage.app/public/abc123","manageUrl":"https://brewpage.app/manage/k","namespace":"public","expiresAt":"2026-11-17T00:00:00Z"}' > "$out"
+printf '201'

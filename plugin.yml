@@ -1,0 +1,33 @@
+name: Publish to BrewPage
+description: Publish a test report, HTML or Markdown page, file or static site from a build step to BrewPage and get a shareable link
+author: https://github.com/kochetkov-ma
+requirements:
+  - curl
+configuration:
+  properties:
+    path:
+      type: string
+    kind:
+      type: string
+      enum: [auto, file, site]
+    namespace:
+      type: string
+    ttl:
+      type: integer
+    tags:
+      type: string
+    entry:
+      type: string
+    owner-token-env:
+      type: string
+    password-env:
+      type: string
+    show-manage-url:
+      type: boolean
+    annotate:
+      type: boolean
+    api-url:
+      type: string
+  required:
+    - path
+  additionalProperties: false

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fake buildkite-agent: logs argv and stdin to $FAKE_AGENT_LOG.
+printf '%s\n' "$*" >> "$FAKE_AGENT_LOG"
+if [ "$1" = annotate ]; then
+  cat >> "$FAKE_AGENT_LOG"
+fi
