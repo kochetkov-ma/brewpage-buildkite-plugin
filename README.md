@@ -101,3 +101,7 @@ docker run --rm -v "$PWD:/plugin:ro" buildkite/plugin-linter:v3.2.0 --id kochetk
 ## License
 
 MIT
+
+---
+
+Also by the author: [Yasna](https://yasna.bot) - a personal AI assistant for work and family in Telegram and MAX.
