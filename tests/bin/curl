@@ -1,5 +1,6 @@
 #!/bin/sh
 # Fake curl: logs argv to $FAKE_CURL_LOG, writes a canned publish answer to -o, prints HTTP 201.
+# With FAKE_CURL_EXIT it prints 000 and fails with that code, as curl does without an answer.
 out=
 for arg in "$@"; do
   printf '%s\n' "$arg" >> "$FAKE_CURL_LOG"
@@ -10,5 +11,9 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+if [ -n "${FAKE_CURL_EXIT:-}" ]; then
+  printf '000'
+  exit "$FAKE_CURL_EXIT"
+fi
 printf '{"id":"abc123","link":"https://brewpage.app/public/abc123","manageUrl":"https://brewpage.app/manage/k","namespace":"public","expiresAt":"2026-11-17T00:00:00Z"}' > "$out"
 printf '201'

@@ -13,7 +13,7 @@ steps:
   - label: ":test_tube: Tests"
     command: npm ci && npx playwright test
     plugins:
-      - kochetkov-ma/brewpage#v1.0.0:
+      - kochetkov-ma/brewpage#v1.1.0:
           path: playwright-report
 ```
 
@@ -24,7 +24,7 @@ steps:
   - label: ":memo: Docs"
     command: ./build-docs.sh
     plugins:
-      - kochetkov-ma/brewpage#v1.0.0:
+      - kochetkov-ma/brewpage#v1.1.0:
           path: docs/guide.md
           namespace: public
           tags: docs,guide
@@ -64,15 +64,15 @@ Site entry file; default `index.html` at the site root.
 
 ### `owner-token-env` (optional, string, default `BREWPAGE_OWNER_TOKEN`)
 
-Name of the environment variable that holds your owner token. With a token, every publication of your pipelines belongs to one owner you can manage at [account.brewpage.app](https://account.brewpage.app). Mint one with `curl -fsS https://brewpage.app/api/owner-token` and keep it in your secrets manager. Without it each publication still gets its own manage link.
+Name of the environment variable that holds your owner token. With a token, every publication of your pipelines belongs to one owner you can manage at [account.brewpage.app](https://account.brewpage.app). Mint one with `curl -fsS https://brewpage.app/api/owner-token` and keep it in your secrets manager. Without it each publication still gets its own manage link, printed only with `show-manage-url: true`.
 
 ### `password-env` (optional, string, default `BREWPAGE_PASSWORD`)
 
 Name of the environment variable that holds an access password (at least 4 characters). Protected publications are hidden from the gallery.
 
-### `show-manage-url` (optional, boolean, default `true`)
+### `show-manage-url` (optional, boolean, default `false`)
 
-Print the manage link in the log. Anyone who has it can edit or delete the publication: set `false` when your build logs are public.
+Print the private manage link in the log (anyone who has it can edit or delete). Off by default, the log only says that the link exists; to manage publications without printing it, use an owner token.
 
 ### `annotate` (optional, boolean, default `true`)
 
